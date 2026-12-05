@@ -25,7 +25,7 @@ const connectDB = async () => {
 const frontendUrl = process.env.FRONTEND_URL;
 app.use(
   cors({
-    origin: [frontendUrl],
+    origin: ["https://booking-doctor-nodenexts.vercel.app"],
     credentials: true,
   }),
 );
