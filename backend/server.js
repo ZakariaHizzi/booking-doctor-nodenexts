@@ -22,10 +22,10 @@ const connectDB = async () => {
     process.exit(1);
   }
 };
-
+const frontendUrl = process.env.FRONTEND_URL;
 app.use(
   cors({
-    origin: ["https://booking-doctor-nodenexts.vercel.app"],
+    origin: [frontendUrl],
     credentials: true,
   }),
 );
