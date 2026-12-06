@@ -1,6 +1,6 @@
 const API_BASE_URL = process.env.BACKEND_URL;
 async function apiFetch(path, options = {}) {
-  const res = await fetch(API_BASE_URL`${path}`, {
+  const res = await fetch(`${API_BASE_URL}${path}`, {
     ...options,
     credentials: "include",
     headers: {
