@@ -16,10 +16,19 @@
     "cors": "^2.8.6",
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
+    "express-rate-limit": "^8.7.6",
+    "express-xss-sanitizer": "^2.0.2",
+    "helmet": "^9.0.0",
+    "hpp": "^0.2.3",
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.7.4"
   },
   "devDependencies": {
     "nodemon": "^3.1.14"
+  },
+  "overrides": {
+    "express-xss-sanitizer": {
+      "sanitize-html": "^2.19.0"
+    }
   }
 }

@@ -1,6 +1,9 @@
 import express from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
+import helmet from "helmet";
+import hpp from "hpp";
+import { xss } from "express-xss-sanitizer";
 import dotenv from "dotenv";
 import User from "./routes/user.js";
 import Doctor from "./routes/doctor.js";
@@ -8,6 +11,7 @@ import appointment from "./routes/appointment.js";
 import Specialty from "./routes/specialty.js";
 import Insurance from "./routes/insurance.js";
 import mongoose from "mongoose";
+import { apiLimiter } from "./middleware/rateLimit.js";
 
 const port = 5000;
 const app = express();
@@ -23,6 +27,10 @@ const connectDB = async () => {
   }
 };
 const frontendUrl = process.env.FRONTEND_URL;
+
+// Security headers
+app.use(helmet());
+app.use(apiLimiter);
 app.use(
   cors({
     origin: [frontendUrl],
@@ -32,6 +40,10 @@ app.use(
 
 app.use(express.json());
 app.use(cookieParser());
+
+// Prevent HTTP parameter pollution and sanitize user input against XSS
+app.use(hpp());
+app.use(xss({ maxDepth: 20 }));
 
 app.use("/user", User);
 app.use("/doctor", Doctor);

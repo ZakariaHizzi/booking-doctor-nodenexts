@@ -34,7 +34,12 @@ export function usePatientAppointments(userId) {
     setAppointments((prev) => prev.filter((a) => a._id !== id));
   }
 
-  return { appointments, setAppointments, deleteAppointment: handleDeleteAppointment, loading };
+  return {
+    appointments,
+    setAppointments,
+    deleteAppointment: handleDeleteAppointment,
+    loading,
+  };
 }
 
 export function useProviderAppointments(doctorId) {
@@ -61,7 +66,7 @@ export function useProviderAppointments(doctorId) {
   async function handleUpdateStatus(id, status) {
     await updateAppointmentStatus(id, status);
     setAppointments((prev) =>
-      prev.map((a) => (a._id === id ? { ...a, status } : a))
+      prev.map((a) => (a._id === id ? { ...a, status } : a)),
     );
   }
 

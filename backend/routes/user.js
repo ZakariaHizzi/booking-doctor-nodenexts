@@ -3,6 +3,7 @@ import User from "../moduls/userSchema.js";
 import jwt from "jsonwebtoken";
 import bcrypt from "bcryptjs";
 import auth from "../auth/middleware.js";
+import { authLimiter } from "../middleware/rateLimit.js";
 
 const router = express.Router();
 
@@ -18,7 +19,7 @@ function setAuthCookie(res, token) {
   res.cookie("token", token, COOKIE_OPTIONS);
 }
 
-router.post("/auth/register", async (req, res) => {
+router.post("/auth/register", authLimiter, async (req, res) => {
   try {
     const { full_name, email, password } = req.body;
     if (!full_name || !email || !password) {
@@ -52,7 +53,7 @@ router.post("/auth/register", async (req, res) => {
   }
 });
 
-router.post("/auth/signin", async (req, res) => {
+router.post("/auth/signin", authLimiter, async (req, res) => {
   try {
     const { email, password } = req.body;
     if (!email || !password) {

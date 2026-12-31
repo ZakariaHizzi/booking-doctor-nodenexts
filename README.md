@@ -20,7 +20,6 @@ A full-stack medical appointment booking application with a Node.js/Express back
 ```
 .
 ├── server.js              # Express app entry point, DB connection, route mounting
-├── seed.js                # Database seed script for sample data
 ├── package.json           # Backend dependencies and scripts
 ├── .env                   # Environment variables (SECRET_KEY)
 ├── auth/
@@ -63,19 +62,14 @@ A full-stack medical appointment booking application with a Node.js/Express back
    SECRET_KEY=your_jwt_secret_key
    ```
 
-4. Seed the database with sample data (optional):
-   ```bash
-   node seed.js
-   ```
-
-5. Start the development server:
+4. Start the development server:
    ```bash
    npm run dev
    ```
 
    The server runs on `http://localhost:3000`.
 
-6. For the frontend, navigate to `nextproject/` and follow its setup instructions.
+5. For the frontend, navigate to `nextproject/` and follow its setup instructions.
 
 ## API Endpoints
 
@@ -163,10 +157,3 @@ A full-stack medical appointment booking application with a Node.js/Express back
 - The auth middleware also supports `Authorization: Bearer <token>` headers.
 - Passwords are hashed with bcrypt (salt rounds: 10).
 
-## Seed Data
-
-The `seed.js` script populates the database with:
-
-- **6 Specialties:** Cardiology, Dermatology, Neurology, Pediatrics, Interventional Cardiology, Electrophysiology
-- **6 Insurance Providers:** BlueCross BlueShield, Aetna, UnitedHealthcare, Cigna, Humana, Medicare
-- **8 Doctors** with full profiles including education, certifications, languages, ratings, and accepted insurance
