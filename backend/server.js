@@ -26,7 +26,7 @@ const connectDB = async () => {
     process.exit(1);
   }
 };
-const frontendUrl = process.env.FRONTEND_URL;
+const frontendUrl = process.env.CLIENT_URL;
 
 // Security headers
 app.use(helmet());
