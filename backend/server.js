@@ -80,13 +80,9 @@ app.use("/insurance", Insurance);
 // Export the Express app so Vercel runs it as a serverless function.
 export default app;
 
-// Start a normal HTTP server only when running locally.
+// Start a normal HTTP server only when running locally
 if (process.env.VERCEL !== "1") {
-  ensureDB()
-    .catch(() => {})
-    .finally(() => {
-      app.listen(port, () => {
-        console.log(`http://localhost:${port}`);
-      });
-    });
+  app.listen(port, () => {
+    console.log(`http://localhost:${port}`);
+  });
 }
