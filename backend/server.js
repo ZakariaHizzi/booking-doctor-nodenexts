@@ -5,7 +5,6 @@ import helmet from "helmet";
 import hpp from "hpp";
 import { xss } from "express-xss-sanitizer";
 import dotenv from "dotenv";
-import { fileURLToPath } from "node:url";
 import User from "./routes/user.js";
 import Doctor from "./routes/doctor.js";
 import appointment from "./routes/appointment.js";
@@ -13,36 +12,22 @@ import Specialty from "./routes/specialty.js";
 import Insurance from "./routes/insurance.js";
 import mongoose from "mongoose";
 import { apiLimiter } from "./middleware/rateLimit.js";
-
-const app = express();
-
-// Load backend/.env regardless of which folder the server is started from.
-dotenv.config({ path: fileURLToPath(new URL(".env", import.meta.url)) });
+import { cacheMiddleware } from "./middleware/cache.js";
 
 const port = process.env.PORT || 5000;
-const frontendUrl = process.env.CLIENT_URL;
-
-let connectionPromise = null;
+const app = express();
+dotenv.config();
 
 const connectDB = async () => {
   try {
-    await mongoose.connect(process.env.MONGO_URL, {
-      serverSelectionTimeoutMS: 10000,
-    });
+    await mongoose.connect(process.env.MONGO_URL);
     console.log("Connected to MongoDB");
   } catch (error) {
     console.error("MongoDB connection failed:", error.message);
-    connectionPromise = null;
-    throw error;
+    process.exit(1);
   }
 };
-
-// Reuse one MongoDB connection across requests (required on Vercel serverless).
-const ensureDB = () => {
-  if (mongoose.connection.readyState === 1) return Promise.resolve();
-  if (!connectionPromise) connectionPromise = connectDB();
-  return connectionPromise;
-};
+const frontendUrl = process.env.CLIENT_URL;
 
 // Security headers
 app.use(helmet());
@@ -61,32 +46,14 @@ app.use(cookieParser());
 app.use(hpp());
 app.use(xss({ maxDepth: 20 }));
 
-// Connect to MongoDB before handling API routes.
-app.use(async (req, res, next) => {
-  try {
-    await ensureDB();
-    next();
-  } catch (error) {
-    res.status(500).json({ message: "Database connection failed" });
-  }
-});
-
 app.use("/user", User);
-app.use("/doctor", Doctor);
+app.use("/doctor", cacheMiddleware("doctors:"), Doctor);
 app.use("/appointment", appointment);
-app.use("/specialty", Specialty);
-app.use("/insurance", Insurance);
+app.use("/specialty", cacheMiddleware("specialties:"), Specialty);
+app.use("/insurance", cacheMiddleware("insurance:"), Insurance);
 
-// Vercel runs this exported app as a serverless function.
-export default app;
-
-// Locally, connect first and start the normal HTTP server.
-if (process.env.VERCEL !== "1") {
-  ensureDB()
-    .catch(() => {})
-    .finally(() => {
-      app.listen(port, () => {
-        console.log(`http://localhost:${port}`);
-      });
-    });
-}
+connectDB().then(() => {
+  app.listen(port, () => {
+    console.log(`http://localhost:${port}`);
+  });
+});

@@ -1,5 +1,6 @@
 import express from "express";
 import Doctor from "../moduls/DoctorSchema.js";
+import cacheService from "../src/services/cache.service.js";
 
 const router = express.Router();
 
@@ -68,6 +69,7 @@ router.post("/Doctor", async (req, res) => {
       accepted_insurance,
     });
     const savedDoctor = await newDoctor.save();
+    cacheService.delByPrefix("doctors:");
     res.status(201).json(savedDoctor);
   } catch (error) {
     console.error(error);

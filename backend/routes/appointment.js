@@ -1,6 +1,7 @@
 import express from "express";
 import Appointment from "../moduls/appointementSchema.js";
 import auth from "../auth/middleware.js";
+import cacheService from "../src/services/cache.service.js";
 
 const router = express.Router();
 
@@ -85,6 +86,7 @@ router.post("/createAppointment", auth, async (req, res) => {
       insurance_member_id,
       insurance_group_number,
     });
+    cacheService.delByPrefix("doctors:");
     res.status(201).json(appointment);
   } catch (error) {
     console.error("Create appointment error:", error.message, error.stack);
@@ -98,6 +100,7 @@ router.delete("/deleteAppointment/:id", auth, async (req, res) => {
     if (!appointment) {
       return res.status(404).json({ message: "Appointment not found" });
     }
+    cacheService.delByPrefix("doctors:");
     res.json({ message: "Appointment deleted successfully" });
   } catch (error) {
     console.error(error);
@@ -119,6 +122,7 @@ router.put("/updateStatus/:id", auth, async (req, res) => {
     if (!appointment) {
       return res.status(404).json({ message: "Appointment not found" });
     }
+    cacheService.delByPrefix("doctors:");
     res.json(appointment);
   } catch (error) {
     console.error(error);
