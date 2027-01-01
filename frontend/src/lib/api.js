@@ -1,4 +1,5 @@
-const API_BASE_URL = process.env.BACKEND_URL;
+const API_BASE_URL = process.env.NEXT_PUBLIC_BACKEND_URL;
+
 async function apiFetch(path, options = {}) {
   const res = await fetch(`${API_BASE_URL}${path}`, {
     ...options,
@@ -13,7 +14,7 @@ async function apiFetch(path, options = {}) {
   try {
     data = JSON.parse(text);
   } catch {
-    throw new Error(text || `Request failed with status ${res.status}`);
+    throw new Error(`Request failed with status ${res.status}`);
   }
   if (!res.ok) {
     throw new Error(data.message || "API request failed");
